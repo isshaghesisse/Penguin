@@ -1,0 +1,13 @@
+{
+  "name": "penguin-dom-adventure",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Le pingouin prend la page ! — jeu de plateforme dans le DOM (Nuit de l'Info)",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\""
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

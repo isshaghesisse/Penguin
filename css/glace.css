@@ -1,0 +1,245 @@
+/* Thème « page prise » : la page gèle.
+ * RÈGLE : uniquement de la peinture (couleurs, ombres, rayons, opacité, translate).
+ * Jamais de taille, de bordure, de marge ni de police : la géométrie ne bouge pas.
+ *
+ * Les couleurs ont un sens, sur les trois pages :
+ *   blanc-bleu = terrain (glace)   menthe = ce qu'on actionne
+ *   orange = récompense (poissons) framboise = danger (liens cassés, pics)
+ * Le ciel, lui, raconte une journée : page 1 le matin, page 2 le coucher de soleil,
+ * page 3 la nuit d'aurore boréale (body[data-page]). */
+
+:root {
+  --nuit: #0E2447;
+  --nuit-profonde: #0B1F3F;
+  --banquise: #1F5C8A;
+  --glace: #DDF3FF;
+  --glace-bord: #9FD3F2;
+  --glace-ombre: #6FAEDB;
+  --aurore: #5FF2C4;
+  --aurore-sombre: #2BA88A;
+  --poisson: #FF8A3D;
+  --framboise: #E0457B;
+  --texte-glace: #12355B;
+  --duree-prise: .55s;
+}
+
+/* ---------- Une journée polaire : chaque page a son heure ---------- */
+body {
+  /* Page 3 (et valeurs par défaut) : nuit d'aurore boréale, sous la lune */
+  --ciel-haut: #050F26;
+  --ciel-milieu: #0C2648;
+  --ciel-bas: #17496E;
+  --astre: radial-gradient(circle at 85% 15%, #F6F3FF 0 22px, rgba(214, 206, 255, .32) 24px, rgba(214, 206, 255, 0) 90px);
+  --aurore-force: 1;
+  --horizon: rgba(7, 22, 46, .85);
+  --plaque-fond: rgba(170, 220, 255, .16);
+  --plaque-bord: rgba(221, 243, 255, .55);
+  --plaque-texte: #EAF6FF;
+  --echelle-rail: var(--glace-bord);
+  --echelle-texte: rgba(234, 246, 255, .9);
+  --bandeau: rgba(221, 243, 255, .05);
+  --bandeau-bord: rgba(221, 243, 255, .14);
+  --legende: #EAF6FF;
+  --lueur-ecran: rgba(95, 242, 196, .18);
+}
+body[data-page="1"] {
+  /* Matin sur la banquise */
+  --ciel-haut: #2A78CB;
+  --ciel-milieu: #57A6E5;
+  --ciel-bas: #A3DAF5;
+  --astre: radial-gradient(circle at 85% 16%, #FFFDF4 0 38px, rgba(255, 243, 200, .75) 42px, rgba(255, 243, 200, 0) 170px);
+  --aurore-force: 0;
+  --horizon: rgba(240, 249, 255, .7);
+  --plaque-fond: rgba(255, 255, 255, .5);
+  --plaque-bord: rgba(255, 255, 255, .95);
+  --plaque-texte: #12355B;
+  --echelle-rail: #FFFFFF;
+  --echelle-texte: #0E2447;
+  --bandeau: rgba(255, 255, 255, .14);
+  --bandeau-bord: rgba(255, 255, 255, .5);
+  --legende: #0E2447;
+  --lueur-ecran: rgba(255, 226, 140, .2);
+}
+body[data-page="2"] {
+  /* Coucher de soleil */
+  --ciel-haut: #24185A;
+  --ciel-milieu: #873985;
+  --ciel-bas: #F39869;
+  --astre: radial-gradient(circle at 22% 94%, #FFE7A6 0 68px, rgba(255, 168, 108, .7) 74px, rgba(255, 168, 108, 0) 300px);
+  --aurore-force: .3;
+  --horizon: rgba(58, 26, 88, .82);
+  --plaque-fond: rgba(36, 24, 90, .55);
+  --plaque-bord: rgba(255, 208, 228, .6);
+  --plaque-texte: #FFF4F8;
+  --echelle-rail: #FFD6E5;
+  --echelle-texte: #FFF4F8;
+  --bandeau: rgba(255, 220, 235, .07);
+  --bandeau-bord: rgba(255, 220, 235, .22);
+  --legende: #FFF4F8;
+  --lueur-ecran: rgba(255, 150, 120, .22);
+}
+
+body { transition: background-color 1s ease; }
+body.prise { background-color: var(--ciel-haut); }
+
+/* ---------- Le ciel polaire ---------- */
+#ciel {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--astre), linear-gradient(180deg, var(--ciel-haut) 0%, var(--ciel-milieu) 55%, var(--ciel-bas) 100%);
+  transition: opacity 1s ease;
+  overflow: hidden;
+}
+
+/* Icebergs à l'horizon (silhouette en masque, teinte selon l'heure) */
+#ciel .horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26vh;
+  background: var(--horizon);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 200V150l60-28 50 14 60-58 58 32 32-16 68 46 72-10 48-62 52-10 40 42 80 24 78-12 60-30 42 6 58 42 82 10 58-42 42-24 50 30 58 14 52 32V200z'/%3E%3C/svg%3E") 0 100% / 1200px 100% repeat-x;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 200V150l60-28 50 14 60-58 58 32 32-16 68 46 72-10 48-62 52-10 40 42 80 24 78-12 60-30 42 6 58 42 82 10 58-42 42-24 50 30 58 14 52 32V200z'/%3E%3C/svg%3E") 0 100% / 1200px 100% repeat-x;
+}
+body.prise #ciel { opacity: 1; }
+
+#ciel::before {
+  content: '';
+  position: absolute;
+  inset: -20% -15% 35% -15%;
+  background:
+    radial-gradient(38% 30% at 28% 42%, rgba(95, 242, 196, .34), transparent 70%),
+    radial-gradient(32% 26% at 68% 30%, rgba(155, 123, 255, .26), transparent 70%),
+    radial-gradient(28% 18% at 50% 58%, rgba(95, 242, 196, .16), transparent 70%);
+  filter: blur(28px);
+  opacity: var(--aurore-force);
+  animation: aurore 22s ease-in-out infinite alternate;
+}
+
+#ciel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .75;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 90px 130px, rgba(255, 255, 255, .8) 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 160px 70px, rgba(255, 255, 255, .9) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 215px 190px, #fff 50%, transparent 52%),
+    radial-gradient(2px 2px at 120px 220px, rgba(255, 255, 255, .7) 50%, transparent 52%);
+  background-size: 240px 240px;
+  animation: neige 16s linear infinite;
+}
+
+@keyframes aurore { to { transform: translateX(7%) skewX(-6deg); } }
+@keyframes neige { to { background-position: 40px 240px; } }
+
+/* ---------- La vague de gel : chaque élément gèle selon sa hauteur ---------- */
+.niveau [style*="--x"],
+.niveau [style*="--x"]::before {
+  transition-property: background-color, color, border-color, box-shadow, border-radius, opacity;
+  transition-duration: var(--duree-prise);
+  transition-timing-function: ease;
+  transition-delay: calc(var(--y, 0) * .22ms);
+}
+
+/* Bandeaux d'en-tête et de pied de page */
+body.prise .niveau header,
+body.prise .niveau footer {
+  background-color: var(--bandeau);
+  border-color: var(--bandeau-bord);
+}
+
+/* <p>, <h1>, <h2>, <h3> : blocs de glace pleins, coiffés de neige */
+body.prise .niveau :is(p, h1, h2, h3) {
+  color: var(--texte-glace);
+  background-color: var(--glace);
+  border-color: var(--glace-bord);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 16px 16px -12px rgba(255, 255, 255, .95),
+    inset 0 -6px 0 rgba(79, 143, 196, .22),
+    0 6px 0 var(--glace-ombre),
+    0 16px 24px rgba(4, 16, 38, .35);
+}
+.niveau :is(p, h1, h2, h3)::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: -7px;
+  height: 13px;
+  border-radius: 9px 9px 7px 7px;
+  background-color: #fff;
+  box-shadow: 0 2px 0 rgba(159, 211, 242, .9);
+  opacity: 0;
+  pointer-events: none;
+}
+body.prise .niveau :is(p, h1, h2, h3)::before { opacity: 1; }
+
+/* <div> : plaques de givre translucides, traversables par en dessous */
+body.prise .niveau div {
+  color: var(--plaque-texte);
+  background-color: var(--plaque-fond);
+  border-color: var(--plaque-bord);
+  border-radius: 8px;
+  box-shadow: inset 0 3px 0 #fff, 0 10px 22px rgba(4, 16, 38, .22);
+}
+
+/* <ul> : échelle de glace (rails + barreaux), le texte reste lisible */
+body.prise .niveau ul {
+  list-style: none;
+  color: var(--echelle-texte);
+  background:
+    linear-gradient(90deg, var(--echelle-rail) 0 6px, transparent 6px calc(100% - 6px), var(--echelle-rail) calc(100% - 6px)),
+    repeating-linear-gradient(180deg, transparent 0 25px, var(--echelle-rail) 25px 31px, transparent 31px 32px);
+  border-radius: 4px;
+  filter: drop-shadow(0 2px 0 rgba(14, 36, 71, .3));
+}
+
+/* <button> : levier de glace à enfoncer */
+body.prise .niveau button {
+  color: var(--nuit);
+  background-color: var(--aurore);
+  border-color: var(--aurore-sombre);
+  border-radius: 10px;
+  box-shadow: 0 6px 0 var(--aurore-sombre), 0 0 24px rgba(95, 242, 196, .45);
+}
+.niveau button { transition-property: background-color, color, border-color, box-shadow, border-radius, translate; }
+body.prise .niveau button.enfonce {
+  translate: 0 4px;
+  background-color: #A8F7DE;
+  box-shadow: 0 2px 0 var(--aurore-sombre);
+}
+
+/* <hr> : rangée de pics de glace */
+body.prise .niveau hr {
+  border-top-color: transparent;
+  background: conic-gradient(from 150deg at 50% 0, #BFE6FB 0 30deg, #F6FCFF 30deg 60deg, transparent 60deg) 0 0 / 20px 100% repeat-x;
+  /* danger : liseré sombre et halo framboise, sur tous les ciels */
+  filter: drop-shadow(0 0 1px rgba(14, 36, 71, .9)) drop-shadow(0 0 7px rgba(224, 69, 123, .8));
+}
+
+/* Mots qui cachaient un poisson : surlignés */
+body.prise .niveau span {
+  background: linear-gradient(transparent 62%, rgba(255, 138, 61, .35) 62%);
+}
+
+/* Le figure#igloo : image banale, puis igloo */
+.niveau #igloo {
+  background-color: #E9ECEF;
+  outline: 1px dashed #B8BEC7;
+  outline-offset: -1px;
+}
+.niveau #igloo figcaption { top: -26px; bottom: auto; }
+body.prise .niveau #igloo figcaption { color: var(--legende); font-weight: bold; }
+
+@media (prefers-reduced-motion: reduce) {
+  #ciel::before, #ciel::after { animation: none; }
+  .niveau [style*="--x"], .niveau [style*="--x"]::before { transition-delay: 0s; transition-duration: .2s; }
+}
+
+body.prise .niveau footer { color: rgba(234, 246, 255, .65); }

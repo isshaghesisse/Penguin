@@ -1,0 +1,98 @@
+/* Mise en page commune aux deux modes (page normale / page prise).
+ * RÈGLE : rien ici ne doit changer entre les modes ; glace.css ne touche qu'à la peinture. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+#vue {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#monde {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1200px;
+  transform-origin: 0 0;
+}
+
+/* ---- Le niveau ---- */
+main.niveau {
+  position: relative;
+  display: block;
+  width: 1200px;
+  height: calc(var(--hauteur) * 1px);
+  font: 18px/1.4 Georgia, 'Times New Roman', serif;
+  color: #222;
+}
+
+.niveau [style*="--x"] {
+  position: absolute;
+  left: calc(var(--x) * 1px);
+  top: calc(var(--y) * 1px);
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  margin: 0;
+}
+
+.niveau h1, .niveau h2, .niveau h3 { font-family: Georgia, 'Times New Roman', serif; line-height: 1.15; }
+.niveau h1 { font-size: 42px; padding: 12px 16px; border: 1px solid transparent; }
+.niveau h2 { font-size: 28px; padding: 10px 16px; border: 1px solid transparent; }
+.niveau h3 { font-size: 22px; padding: 8px 14px; border: 1px solid transparent; }
+.niveau p { padding: 10px 16px; border: 1px solid transparent; }
+.niveau div { padding: 8px 14px; border: 1px solid #d7dbe0; border-radius: 4px; background: #f6f8fa; }
+.niveau header, .niveau footer { border: 0; }
+.niveau header { background: #f3f4f6; border-bottom: 1px solid #d7dbe0; }
+.niveau footer { background: #f3f4f6; border-top: 1px solid #d7dbe0; }
+
+.niveau ul {
+  padding: 4px 8px 4px 30px;
+  border: 1px solid transparent;
+  list-style: disc;
+}
+.niveau li { height: 32px; line-height: 32px; white-space: nowrap; }
+
+.niveau button {
+  font: 16px/1 system-ui, sans-serif;
+  padding: 0 12px;
+  border: 1px solid #8a8f98;
+  border-radius: 4px;
+  background: #eef0f3;
+  color: #111;
+}
+
+.niveau hr {
+  border: 0;
+  border-top: 2px solid #c8ccd2;
+}
+
+.niveau span, .niveau a {
+  display: inline-block;
+  position: relative;
+}
+.niveau a { color: #0645ad; text-decoration: underline; }
+
+.niveau figure { padding: 0; border: 0; }
+.niveau figcaption { position: absolute; left: 0; right: 0; bottom: -26px; font-size: 14px; text-align: center; color: #555; }
+
+.cache { visibility: hidden; opacity: 0; }
+
+/* Calques hors niveau */
+#pingouin { position: absolute; left: 0; top: 0; width: 34px; height: 44px; z-index: 20; }
+#calque-inspecteur { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 30; pointer-events: none; }
+
+/* Changement de niveau : la page redevient normale instantanément. */
+body.sans-transition, body.sans-transition *, body.sans-transition *::before, body.sans-transition *::after {
+  transition: none !important;
+}
+
+.niveau h1.geant { font-size: 84px; line-height: 1; padding: 8px 20px; letter-spacing: .04em; }
+.niveau footer { padding: 18px 30px; font-size: 15px; color: #6b7280; }

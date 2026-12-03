@@ -1,0 +1,227 @@
+/* Les acteurs, tous dessinés en CSS : Glaçon, les poissons, les liens cassés, l'igloo. */
+
+/* ---------- Glaçon (34 × 44) ---------- */
+.pingouin { width: 34px; height: 44px; }
+.pingouin i { position: absolute; display: block; }
+.pingouin .sprite { inset: 0; transform-origin: 50% 100%; }
+.pingouin.gauche .sprite { scale: -1 1; }
+
+.pingouin .corps {
+  left: 2px; top: 0; width: 30px; height: 42px;
+  border-radius: 48% 48% 44% 44% / 58% 58% 42% 42%;
+  background: radial-gradient(circle at 62% 28%, #33507A, #16243A 72%);
+}
+.pingouin .ventre {
+  left: 9px; top: 13px; width: 19px; height: 27px;
+  border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
+  background: radial-gradient(circle at 50% 30%, #FFFFFF, #E3F2FC);
+}
+.pingouin .oeil {
+  top: 8px; width: 6px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 66% 56%, #0E2447 0 1.7px, #fff 2.1px);
+}
+.pingouin .oeil.g { left: 13px; }
+.pingouin .oeil.d { left: 21px; }
+.pingouin .bec {
+  left: 24px; top: 14px; width: 11px; height: 7px;
+  background: linear-gradient(#FFB347, #FF8A1C);
+  clip-path: polygon(0 0, 100% 55%, 0 100%);
+}
+.pingouin .echarpe {
+  left: 3px; top: 21px; width: 28px; height: 5px; border-radius: 3px;
+  background: #5FF2C4;
+}
+.pingouin .echarpe::after {
+  content: ''; position: absolute; left: 3px; top: 3px; width: 6px; height: 10px;
+  border-radius: 2px; background: #3FD3A6; rotate: 14deg;
+}
+.pingouin .aile {
+  top: 17px; width: 8px; height: 19px;
+  border-radius: 50% / 60%;
+  background: #16243A;
+  transform-origin: 50% 8%;
+  transition: rotate .12s ease;
+}
+.pingouin .aile.g { left: -2px; rotate: 14deg; }
+.pingouin .aile.d { right: -2px; rotate: -14deg; }
+.pingouin .pied {
+  bottom: -3px; width: 12px; height: 5px; border-radius: 50%;
+  background: #FF9F1C;
+}
+.pingouin .pied.g { left: 5px; }
+.pingouin .pied.d { left: 18px; }
+
+.pingouin.marche .sprite { animation: dandine .3s ease-in-out infinite alternate; }
+.pingouin.marche .pied.g { animation: pas .3s ease-in-out infinite alternate; }
+.pingouin.marche .pied.d { animation: pas .3s ease-in-out infinite alternate-reverse; }
+.pingouin.saut .aile.g { rotate: 105deg; }
+.pingouin.saut .aile.d { rotate: -105deg; }
+.pingouin.saut .sprite { scale: .94 1.06; }
+.pingouin.saut.gauche .sprite { scale: -.94 1.06; }
+.pingouin.grimpe .sprite { animation: grimpe .26s steps(2) infinite; }
+.pingouin.grimpe .aile.g { rotate: 150deg; }
+.pingouin.grimpe .aile.d { rotate: -150deg; }
+#pingouin.blesse { animation: clignote .14s steps(2) infinite; }
+#pingouin.absent { visibility: hidden; }
+/* Atterrissage : Glaçon s'écrase un instant (transform, pour ne pas toucher au scale du demi-tour) */
+#pingouin.atterrit .sprite { animation: ecrase .2s ease-out; }
+@keyframes ecrase { 35% { transform: scale(1.2, .8); } }
+
+@keyframes dandine { from { rotate: -7deg; } to { rotate: 7deg; } }
+@keyframes pas { from { translate: 0 0; } to { translate: 0 -2px; } }
+@keyframes grimpe { from { rotate: -4deg; } to { rotate: 4deg; } }
+@keyframes clignote { 50% { opacity: .25; } }
+
+/* ---------- Poissons : ils sortent du mot qui les cachait ---------- */
+.niveau span::before,
+.niveau span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 0;
+  transition: opacity .35s ease, translate .7s cubic-bezier(.3, 1.6, .5, 1);
+}
+.niveau span::before {          /* corps */
+  width: 21px; height: 14px; margin-top: 4px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 5px 6px, #0E2447 0 1.5px, transparent 2px),
+    linear-gradient(#FFB070, #FF8A3D 60%, #E8692A);
+}
+.niveau span::after {           /* queue */
+  width: 10px; height: 16px; margin: 3px 0 0 18px;
+  background: #E8692A;
+  clip-path: polygon(0 50%, 100% 0, 80% 50%, 100% 100%);
+}
+body.prise .niveau span::before,
+body.prise .niveau span::after {
+  opacity: 1;
+  translate: var(--dx, 0) var(--dy, 0);
+  transition-delay: .25s, .25s;
+  animation: flotte 1.8s ease-in-out .9s infinite;
+}
+body.prise .niveau span.mange { text-decoration: line-through; opacity: .65; }
+body.prise .niveau span.mange::before,
+body.prise .niveau span.mange::after {
+  opacity: 0;
+  translate: var(--dx, 0) calc(var(--dy, 0px) - 46px);
+  transition: opacity .35s ease, translate .35s ease-out;
+  animation: none;
+}
+@keyframes flotte { 50% { transform: translateY(-3px); } }
+
+/* ---------- Liens cassés : le lien sort du texte et patrouille ---------- */
+body.prise .niveau a {
+  z-index: 7;
+  color: #fff;
+  text-decoration: none;
+  background-color: var(--framboise);
+  border-radius: 999px;
+  box-shadow: 0 0 0 4px var(--framboise), 0 6px 0 4px #A72A57;
+  transition: translate .6s cubic-bezier(.3, 1.5, .5, 1), opacity .3s, scale .3s;
+}
+body.prise .niveau a.sorti { transition: opacity .3s, scale .3s; animation: trotte .36s ease-in-out infinite alternate; }
+.niveau a::before,
+.niveau a::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 55%, #0E2447 0 2px, #fff 2.5px);
+  border: 2px solid var(--framboise);
+  opacity: 0;
+}
+.niveau a::before { left: 4px; }
+.niveau a::after { left: 18px; }
+body.prise .niveau a::before, body.prise .niveau a::after { opacity: 1; }
+body.prise .niveau a.vers-droite::before,
+body.prise .niveau a.vers-droite::after { background: radial-gradient(circle at 70% 55%, #0E2447 0 2px, #fff 2.5px); }
+body.prise .niveau a.ecrase {
+  animation: none;
+  opacity: 0;
+  scale: 1.3 .2;
+  transform-origin: 50% 100%;
+}
+@keyframes gain-calme { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes trotte { from { rotate: -3deg; } to { rotate: 3deg; } }
+
+/* ---------- L'igloo ---------- */
+body.prise .niveau #igloo {
+  outline-color: transparent;
+  border-radius: 50% 50% 6px 6px / 100% 100% 6px 6px;
+  background-color: #F4FBFF;
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 22px, rgba(79, 143, 196, .35) 22px 24px),
+    radial-gradient(120% 90% at 30% 20%, #FFFFFF, #CBE8FA);
+  box-shadow: 0 0 40px rgba(255, 176, 112, .35), inset -10px -6px 0 rgba(79, 143, 196, .18);
+  animation: appel 2.4s ease-in-out infinite;
+}
+.niveau #igloo::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 46px;
+  height: 52px;
+  translate: -50% 0;
+  border-radius: 23px 23px 0 0;
+  background: radial-gradient(80% 70% at 50% 100%, #FFB070, #8A4B2A 55%, #2A1A22);
+  opacity: 0;
+  transition: opacity .5s .6s;
+}
+body.prise .niveau #igloo::before { opacity: 1; }
+@keyframes appel { 50% { box-shadow: 0 0 60px rgba(255, 176, 112, .55), inset -10px -6px 0 rgba(79, 143, 196, .18); } }
+
+/* ---------- Effets : gains et poussière de neige ---------- */
+#effets { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 25; pointer-events: none; }
+.effet { position: absolute; display: block; }
+.effet.gain {
+  translate: -50% -100%;
+  font: 900 20px/1 'Nunito', 'Varela Round', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+  color: #FFD9B8;
+  -webkit-text-stroke: 4px #8A3B12;
+  paint-order: stroke fill;
+  white-space: nowrap;
+  animation: gain .85s cubic-bezier(.2, .9, .3, 1) forwards;
+}
+.effet.gain.ennemi { color: #FFD1E1; -webkit-text-stroke-color: #7A1C3E; }
+@keyframes gain {
+  0% { opacity: 0; scale: .5; }
+  18% { opacity: 1; scale: 1.15; }
+  30% { scale: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; translate: -50% calc(-100% - 46px); }
+}
+.effet.poussiere { width: 0; height: 0; }
+.effet.poussiere::before,
+.effet.poussiere::after {
+  content: '';
+  position: absolute;
+  top: -15px;
+  width: 18px; height: 13px;
+  border-radius: 50%;
+  /* neige légèrement ombrée : lisible sur le ciel comme sur la neige des blocs */
+  background: radial-gradient(circle at 40% 35%, #FFFFFF, #CFE9FA 75%);
+  box-shadow: 0 2px 0 rgba(79, 143, 196, .55), 10px 4px 0 -3px #E6F5FF;
+  animation: bouffee .55s ease-out forwards;
+}
+.effet.poussiere::before { left: -36px; --sens: -1; }
+.effet.poussiere::after { left: 18px; --sens: 1; }
+@keyframes bouffee {
+  from { opacity: 1; translate: calc(var(--sens) * -8px) 4px; scale: .6; }
+  to { opacity: 0; translate: calc(var(--sens) * 26px) -8px; scale: 1.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pingouin.atterrit .sprite { animation: none; }
+  .effet.poussiere { display: none; }
+  .effet.gain { animation: gain-calme .85s linear forwards; }
+  .pingouin.marche .sprite, .pingouin.marche .pied, .pingouin.grimpe .sprite { animation: none; }
+  body.prise .niveau span::before, body.prise .niveau span::after { animation: none; }
+  body.prise .niveau a.sorti, body.prise .niveau #igloo { animation: none; }
+  #pingouin.blesse { animation-duration: .5s; }
+}

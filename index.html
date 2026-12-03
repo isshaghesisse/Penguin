@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Penguin DOM Adventure — le pingouin prend la page ! Un jeu de plateforme où chaque balise HTML devient un élément du jeu.">
+  <title>Penguin DOM Adventure</title>
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/glace.css">
+  <link rel="stylesheet" href="css/acteurs.css">
+  <link rel="stylesheet" href="css/interface.css">
+</head>
+<body data-page="1">
+  <div id="ciel" aria-hidden="true"><div class="horizon"></div></div>
+
+  <div id="vue">
+    <div id="monde">
+      <div id="pingouin" class="pingouin" aria-hidden="true"><i class="sprite"><i class="aile g"></i><i class="aile d"></i><i class="corps"></i><i class="ventre"></i><i class="oeil g"></i><i class="oeil d"></i><i class="bec"></i><i class="echarpe"></i><i class="pied g"></i><i class="pied d"></i></i></div>
+      <div id="effets" aria-hidden="true"></div>
+      <div id="calque-inspecteur" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- ===================== HUD ===================== -->
+  <header id="hud">
+    <p class="hud-bloc hud-niveau"><strong id="hud-niveau">1. Le blog du manchot</strong></p>
+    <p class="hud-bloc" id="hud-vies" data-vies="3" aria-label="Vies : 3"><i class="coeur"></i><i class="coeur"></i><i class="coeur"></i></p>
+    <p class="hud-bloc"><i class="mini-poisson" aria-hidden="true"></i><strong id="hud-poissons">0/0</strong></p>
+    <p class="hud-bloc"><span class="hud-etiquette">Score</span><strong id="hud-score">000000</strong></p>
+    <nav class="hud-actions" aria-label="Options">
+      <button type="button" class="icone" data-commande="pause" aria-label="Pause (Échap)" title="Pause (Échap)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button type="button" class="icone" data-commande="son" aria-label="Son (M)" title="Son (M)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="onde" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/><path class="barre" d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="icone" data-commande="inspecteur" aria-label="Voir les balises (I)" title="Voir les balises (I)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ===================== COMMANDES TACTILES ===================== -->
+  <nav id="tactile" aria-label="Commandes tactiles">
+    <p class="pave">
+      <button type="button" data-touche="gauche" aria-label="Aller à gauche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" data-touche="droite" aria-label="Aller à droite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </p>
+    <p class="pave">
+      <button type="button" data-touche="bas" aria-label="Descendre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+      <button type="button" class="saut" data-touche="haut" aria-label="Sauter ou grimper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+    </p>
+  </nav>
+
+  <!-- ===================== ÉCRANS ===================== -->
+  <dialog id="ecran-titre" class="ecran ecran-titre" aria-labelledby="titre-jeu">
+    <h1 id="titre-jeu"><i class="pingouin" aria-hidden="true"><i class="sprite"><i class="aile g"></i><i class="aile d"></i><i class="corps"></i><i class="ventre"></i><i class="oeil g"></i><i class="oeil d"></i><i class="bec"></i><i class="echarpe"></i><i class="pied g"></i><i class="pied d"></i></i></i>Penguin DOM Adventure</h1>
+    <p class="chapeau">Derrière cette fenêtre se cache une page web ordinaire. Lance la partie : Glaçon le pingouin va la prendre, et chaque balise deviendra un morceau du jeu. Aide-le à rentrer à son igloo !</p>
+    <p class="actions">
+      <button type="button" class="principal" data-commande="jouer" autofocus>Jouer</button>
+      <span class="record">Meilleur score <strong id="record-titre">000000</strong></span>
+    </p>
+    <details class="aide">
+      <summary>Commandes</summary>
+      <table>
+        <tr><th>Marcher</th><td><kbd>←</kbd> <kbd>→</kbd> ou <kbd>Q</kbd> <kbd>D</kbd></td></tr>
+        <tr><th>Sauter</th><td><kbd>Espace</kbd>, <kbd>↑</kbd> ou <kbd>Z</kbd> (maintenir = plus haut)</td></tr>
+        <tr><th>Grimper à une liste</th><td><kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>Z</kbd> <kbd>S</kbd></td></tr>
+        <tr><th>Pause</th><td><kbd>Échap</kbd> ou <kbd>P</kbd></td></tr>
+        <tr><th>Voir les balises</th><td><kbd>I</kbd></td></tr>
+        <tr><th>Couper le son</th><td><kbd>M</kbd></td></tr>
+        <tr><th>Manette</th><td>croix ou stick pour bouger, <kbd>A</kbd> pour sauter, <kbd>Start</kbd> pour la pause</td></tr>
+      </table>
+      <p class="note">En QWERTY : <kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd>. Sur mobile, des boutons apparaissent à l'écran.</p>
+    </details>
+    <details class="aide">
+      <summary>Ce que deviennent les balises</summary>
+      <table class="balises">
+        <tr><th><code>&lt;div&gt;</code></th><td>plateforme : on la traverse par en dessous</td></tr>
+        <tr><th><code>&lt;p&gt;</code> <code>&lt;h1&gt;</code></th><td>bloc de glace plein</td></tr>
+        <tr><th><code>&lt;ul&gt;</code></th><td>échelle</td></tr>
+        <tr><th><code>&lt;button&gt;</code></th><td>mécanisme : saute dessus</td></tr>
+        <tr><th><code>&lt;span&gt;</code></th><td>poisson caché dans le texte</td></tr>
+        <tr><th><code>&lt;hr&gt;</code></th><td>pics de glace</td></tr>
+        <tr><th><code>&lt;a&gt;</code></th><td>lien cassé : saute-lui dessus</td></tr>
+      </table>
+    </details>
+    <p class="credit">Conçu pour le défi « Le pingouin prend la page ! » de la Nuit de l'Info 2026.</p>
+  </dialog>
+
+  <dialog id="ecran-pause" class="ecran" aria-labelledby="titre-pause">
+    <h2 id="titre-pause">Pause</h2>
+    <p>Glaçon attend sagement sur sa balise.</p>
+    <nav class="boutons">
+      <button type="button" class="principal" data-commande="reprendre" autofocus>Reprendre</button>
+      <button type="button" data-commande="recommencer">Recommencer le niveau</button>
+      <button type="button" data-commande="menu">Menu principal</button>
+    </nav>
+  </dialog>
+
+  <dialog id="ecran-niveau" class="ecran" aria-labelledby="titre-niveau">
+    <h2 id="titre-niveau">Page prise !</h2>
+    <p>Glaçon a trouvé l'igloo de « <strong id="fin-nom"></strong> ».</p>
+    <ol class="journee" aria-label="Les trois pages">
+      <li data-page="1"><i aria-hidden="true"></i><span><b>Page 1</b> matin</span></li>
+      <li data-page="2"><i aria-hidden="true"></i><span><b>Page 2</b> soir</span></li>
+      <li data-page="3"><i aria-hidden="true"></i><span><b>Page 3</b> nuit</span></li>
+    </ol>
+    <dl class="bilan">
+      <dt>Poissons</dt><dd id="fin-poissons"></dd>
+      <dt>Temps</dt><dd id="fin-temps"></dd>
+      <dt>Bonus</dt><dd id="fin-bonus"></dd>
+      <dt>Score</dt><dd id="fin-score"></dd>
+    </dl>
+    <button type="button" class="principal" data-commande="suivant" autofocus>Page suivante</button>
+  </dialog>
+
+  <dialog id="ecran-victoire" class="ecran" aria-labelledby="titre-victoire">
+    <h2 id="titre-victoire">Glaçon est rentré à la maison !</h2>
+    <p>Les trois pages sont prises. Le Web appartient aux pingouins.</p>
+    <ol class="journee" aria-label="Les trois pages">
+      <li data-page="1"><i aria-hidden="true"></i><span><b>Page 1</b> matin</span></li>
+      <li data-page="2"><i aria-hidden="true"></i><span><b>Page 2</b> soir</span></li>
+      <li data-page="3"><i aria-hidden="true"></i><span><b>Page 3</b> nuit</span></li>
+    </ol>
+    <dl class="bilan">
+      <dt>Bonus vies</dt><dd id="victoire-vies"></dd>
+      <dt>Score final</dt><dd id="victoire-score"></dd>
+      <dt>Meilleur score</dt><dd id="victoire-record"></dd>
+    </dl>
+    <p class="nouveau-record" hidden>Nouveau record !</p>
+    <nav class="boutons">
+      <button type="button" class="principal" data-commande="rejouer" autofocus>Rejouer</button>
+      <button type="button" data-commande="partager">Partager</button>
+      <button type="button" data-commande="menu">Menu principal</button>
+    </nav>
+    <p class="partage-statut" role="status"></p>
+  </dialog>
+
+  <dialog id="ecran-gameover" class="ecran" aria-labelledby="titre-gameover">
+    <h2 id="titre-gameover">Game Over</h2>
+    <p>La page a repris le dessus… pour cette fois.</p>
+    <dl class="bilan">
+      <dt>Score</dt><dd id="gameover-score"></dd>
+      <dt>Meilleur score</dt><dd id="gameover-record"></dd>
+    </dl>
+    <p class="nouveau-record" hidden>Nouveau record !</p>
+    <nav class="boutons">
+      <button type="button" class="principal" data-commande="rejouer" autofocus>Rejouer</button>
+      <button type="button" data-commande="partager">Partager</button>
+      <button type="button" data-commande="menu">Menu principal</button>
+    </nav>
+    <p class="partage-statut" role="status"></p>
+  </dialog>
+
+  <!-- ===================== NIVEAUX ===================== -->
+  <!-- Chaque niveau est une vraie page HTML. Les positions sont en pixels logiques. -->
+
+  <template id="niveau-1">
+    <main class="niveau" data-nom="Le blog du manchot" data-depart="80,-80" style="--hauteur:1450">
+      <header style="--x:0;--y:0;--w:1200;--h:150"></header>
+      <h1 style="--x:30;--y:44;--w:490;--h:76">Le blog du manchot</h1>
+      <div style="--x:610;--y:60;--w:150;--h:44">Accueil</div>
+      <div style="--x:780;--y:60;--w:190;--h:44">Mes <span>sardines</span></div>
+      <div style="--x:990;--y:60;--w:180;--h:44">Contact</div>
+
+      <p style="--x:30;--y:250;--w:830;--h:80">Bienvenue ! Je suis Glaçon, manchot et blogueur. Marche avec ← → (ou Q et D), saute avec Espace. Ce <span>hareng</span> est pour toi.</p>
+      <div style="--x:1000;--y:250;--w:170;--h:80"><strong>Météo</strong> −40 °C<br>Menu : <span>krill</span></div>
+
+      <p style="--x:300;--y:500;--w:870;--h:70">Leçon 1 : un &lt;p&gt; est un bloc plein, on ne passe pas à travers. Saute par-dessus la citation !</p>
+      <div style="--x:360;--y:400;--w:260;--h:40">Un &lt;div&gt; ? <span>Traverse-le</span> !</div>
+      <p style="--x:640;--y:410;--w:180;--h:90">« Un manchot ne vole pas, il <span>saute</span> ! »</p>
+
+      <p style="--x:30;--y:780;--w:710;--h:70">Leçon 2 : une liste &lt;ul&gt; est une échelle. Place-toi devant et appuie sur ↑ (ou Z) pour grimper.</p>
+      <ul style="--x:500;--y:620;--w:130;--h:160"><li>Glace</li><li>Neige</li><li>Banquise</li><li>Iceberg</li><li>Igloo</li></ul>
+      <div style="--x:630;--y:620;--w:240;--h:40">Grenier : un <span>calamar</span> !</div>
+
+      <p style="--x:130;--y:1050;--w:290;--h:70">Ouf ! Un <span>maquereau</span> bien mérité.</p>
+      <div id="pont" class="cache" style="--x:420;--y:1050;--w:280;--h:30">Pont de glace</div>
+      <hr style="--x:420;--y:1110;--w:280;--h:20">
+      <p style="--x:420;--y:1130;--w:280;--h:40"></p>
+      <p style="--x:700;--y:1050;--w:470;--h:70">Leçon 3 : saute sur le bouton pour ouvrir le pont. Attention aux pics &lt;hr&gt; !</p>
+      <button data-action="afficher" data-cible="#pont" style="--x:900;--y:1010;--w:150;--h:40">Ouvrir le pont</button>
+
+      <footer style="--x:0;--y:1200;--w:1200;--h:250"></footer>
+      <p style="--x:30;--y:1370;--w:1140;--h:60">© 2026 Le blog du manchot · Fait à la main avec des balises · <a href="#404">Lien cassé</a> · Une <span>morue</span> pour la route.</p>
+      <figure id="igloo" style="--x:1010;--y:1250;--w:140;--h:120"><figcaption>Mon igloo</figcaption></figure>
+    </main>
+  </template>
+
+  <template id="niveau-2">
+    <main class="niveau" data-nom="Formulaire d'inscription" data-depart="80,-80" style="--hauteur:1350">
+      <header style="--x:0;--y:0;--w:1200;--h:140"></header>
+      <h1 style="--x:30;--y:40;--w:360;--h:70">Banquise.net</h1>
+      <div style="--x:440;--y:60;--w:340;--h:40">Rechercher sur la banquise…</div>
+      <div style="--x:830;--y:52;--w:160;--h:44">Connexion</div>
+      <div style="--x:1010;--y:52;--w:160;--h:44"><span>Aide</span></div>
+
+      <form style="--x:0;--y:180;--w:1200;--h:1000"></form>
+      <h2 style="--x:30;--y:250;--w:520;--h:64">Créer un <span>compte</span></h2>
+      <p style="--x:600;--y:250;--w:570;--h:64">Déjà inscrit ? <a href="#404">Se connecter</a></p>
+
+      <p style="--x:30;--y:450;--w:170;--h:50">Pseudo</p>
+      <div style="--x:220;--y:450;--w:500;--h:50">Glaçon_du_44</div>
+      <p style="--x:760;--y:450;--w:410;--h:50">De 3 à 20 lettres, sans <span>sardine</span>.</p>
+
+      <p style="--x:330;--y:650;--w:200;--h:50">Mot de passe</p>
+      <div style="--x:560;--y:650;--w:360;--h:50">••••••••••</div>
+      <hr style="--x:920;--y:690;--w:130;--h:20">
+      <p style="--x:920;--y:710;--w:130;--h:40"></p>
+      <p style="--x:1050;--y:650;--w:120;--h:50"><span>Robuste</span></p>
+
+      <p style="--x:30;--y:850;--w:870;--h:50">☑ J'accepte les <a href="#404">conditions</a> et un <span>hareng</span> par jour.</p>
+
+      <div style="--x:850;--y:900;--w:210;--h:44">Newsletter : un <span>flétan</span></div>
+      <ul style="--x:1060;--y:900;--w:110;--h:160"><li>Phoques</li><li>Krill</li><li>Glace</li><li>Neige</li><li>Vent</li></ul>
+      <p style="--x:30;--y:1060;--w:220;--h:60">Bienvenue, <span>turbot</span> !</p>
+      <figure id="igloo" style="--x:70;--y:940;--w:140;--h:120"><figcaption>Ton igloo</figcaption></figure>
+      <div id="confirmation" class="cache" style="--x:250;--y:1060;--w:370;--h:30">✔ Compte créé</div>
+      <hr style="--x:250;--y:1130;--w:370;--h:20">
+      <p style="--x:250;--y:1150;--w:370;--h:40"></p>
+      <p style="--x:620;--y:1060;--w:550;--h:60">Saute sur « S'inscrire » pour ouvrir le passage. Un <span>bar</span> en prime. <a href="#404">Mot de passe oublié ?</a></p>
+      <button data-action="afficher" data-cible="#confirmation" style="--x:650;--y:1020;--w:160;--h:40">S'inscrire</button>
+
+      <footer style="--x:0;--y:1230;--w:1200;--h:120">© 2026 Banquise.net. Aucun manchot n'a été maltraité pendant cette inscription.</footer>
+    </main>
+  </template>
+
+  <template id="niveau-3">
+    <main class="niveau" data-nom="Erreur 404 : igloo introuvable" data-depart="90,1960" style="--hauteur:2300">
+      <header style="--x:0;--y:0;--w:1200;--h:110"></header>
+      <h2 style="--x:420;--y:150;--w:560;--h:70">Oups ! Igloo introuvable</h2>
+      <h1 class="geant" style="--x:30;--y:460;--w:330;--h:110">4<span>0</span>4</h1>
+      <figure id="igloo" style="--x:110;--y:340;--w:140;--h:120"><figcaption>Retour à l'accueil</figcaption></figure>
+      <p style="--x:380;--y:550;--w:340;--h:60">Presque ! <a href="#404">Retour</a></p>
+      <div style="--x:760;--y:640;--w:240;--h:40">Plan B : une <span>sole</span></div>
+      <div class="secret cache" style="--x:980;--y:900;--w:190;--h:30">Palier</div>
+      <ul class="secret cache" style="--x:1000;--y:640;--w:130;--h:260"><li>Accueil</li><li>Blog</li><li>Contact</li><li>Aide</li><li>Plan</li><li>FAQ</li><li>Igloo</li><li>Fin</li></ul>
+
+      <p style="--x:650;--y:900;--w:330;--h:60">Indice : un <span>merlu</span> et un bouton.</p>
+      <button data-action="afficher" data-cible=".secret" style="--x:840;--y:860;--w:120;--h:40">Ouvrir</button>
+      <div style="--x:380;--y:990;--w:220;--h:40">Bientôt le sommet</div>
+      <div style="--x:120;--y:1080;--w:220;--h:40">Courage !</div>
+      <p style="--x:30;--y:1180;--w:390;--h:60">Liens utiles : les <span>harengs</span>, <a href="#404">la FAQ</a></p>
+      <ul style="--x:420;--y:1180;--w:130;--h:200"><li>Liens</li><li>morts</li><li>et</li><li>bien</li><li>morts</li><li>!</li></ul>
+      <div style="--x:400;--y:1380;--w:160;--h:30">Échelle ↑</div>
+
+      <p style="--x:560;--y:1380;--w:420;--h:60">Sans <span>anchois</span>, pas de sortie. <a href="#404">Plan du site</a></p>
+      <div class="escalier cache" style="--x:900;--y:1560;--w:160;--h:34">Marche 1</div>
+      <div class="escalier cache" style="--x:1010;--y:1470;--w:160;--h:34">Marche 2</div>
+
+      <p style="--x:380;--y:1660;--w:450;--h:60">Page <span>déplacée</span> ? <a href="#404">Page précédente</a></p>
+      <button data-action="afficher" data-cible=".escalier" style="--x:700;--y:1620;--w:120;--h:40">Escalier</button>
+      <div style="--x:120;--y:1760;--w:220;--h:40">Recherche…</div>
+      <div style="--x:330;--y:1850;--w:230;--h:40">Rechercher un <span>bar</span></div>
+      <p style="--x:600;--y:1950;--w:450;--h:60">Pages populaires : <a href="#404">Accueil</a></p>
+      <ul style="--x:1050;--y:1950;--w:120;--h:200"><li>Haut</li><li>de</li><li>la</li><li>page</li><li>↑</li><li>↑</li></ul>
+
+      <hr style="--x:260;--y:2130;--w:200;--h:20">
+      <p style="--x:30;--y:2150;--w:1140;--h:70">Erreur 404 : cette page a fondu. Ton igloo est tout en haut, grimpe ! Ramasse ce <span>lieu</span> en passant. <a href="#404">Signaler le problème</a></p>
+    </main>
+  </template>
+
+  <script src="js/physics.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/musique.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/manette.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
